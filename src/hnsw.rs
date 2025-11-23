@@ -1,4 +1,4 @@
-//! A rust implementation of Approximate NN search from:  
+//! A rust implementation of Approximate NN search from:
 //! Efficient and robust approximate nearest neighbour search using Hierarchical Navigable
 //! small World graphs.
 //! Yu. A. Malkov, D.A Yashunin 2016, 2018
@@ -152,8 +152,8 @@ impl<'b, T: Clone + Send + Sync + 'b> PointData<'b, T> {
     } // end of get_v
 } // end of impl block for PointData
 
-/// The basestructure representing a data point.  
-/// Its constains data as coming from the client, its client id,  
+/// The basestructure representing a data point.
+/// Its constains data as coming from the client, its client id,
 /// and position in layer representation and neighbours.
 ///
 // neighbours table : one vector by layer so neighbours is allocated to NB_LAYER_MAX
@@ -575,8 +575,8 @@ impl<'b, T: Clone + Send + Sync> PointIndexation<'b, T> {
         }
     }
 
-    /// returns (**by cloning**) the data inside a point given it PointId, or None if PointId is not coherent.  
-    /// Can be useful after reloading from a dump.   
+    /// returns (**by cloning**) the data inside a point given it PointId, or None if PointId is not coherent.
+    /// Can be useful after reloading from a dump.
     /// NOTE : This function should not be called during or before insertion in the structure is terminated as it
     /// uses read locks to access the inside of Hnsw structure.
     pub fn get_point_data(&self, p_id: &PointId) -> Option<Vec<T>> {
@@ -592,8 +592,8 @@ impl<'b, T: Clone + Send + Sync> PointIndexation<'b, T> {
         }
     } // end of get_point_data
 
-    /// returns (**by Arc::clone**) the point given it PointId, or None if PointId is not coherent.  
-    /// Can be useful after reloading from a dump.   
+    /// returns (**by Arc::clone**) the point given it PointId, or None if PointId is not coherent.
+    /// Can be useful after reloading from a dump.
     /// NOTE : This function should not be called during or before insertion in the structure is terminated as it
     /// uses read locks to access the inside of Hnsw structure.
     #[allow(unused)]
@@ -726,9 +726,9 @@ impl<'b, T: Clone + Send + Sync + 'b> Iterator for IterPointLayer<'_, 'b, T> {
 // ============================================================================================
 
 // The fields are made pub(crate) to be able to initialize struct from hnswio
-/// The Base structure for hnsw implementation.  
+/// The Base structure for hnsw implementation.
 /// The main useful functions are : new, insert, insert_parallel, search, parallel_search and file_dump
-/// as described in trait AnnT.  
+/// as described in trait AnnT.
 ///
 /// Other functions are mainly for others crate to get access to some fields.
 pub struct Hnsw<'b, T: Clone + Send + Sync + 'b, D: Distance<T>> {
@@ -758,10 +758,10 @@ pub struct Hnsw<'b, T: Clone + Send + Sync + 'b, D: Distance<T>> {
 } // end of Hnsw
 
 impl<'b, T: Clone + Send + Sync, D: Distance<T> + Send + Sync> Hnsw<'b, T, D> {
-    /// allocation function  
+    /// allocation function
     /// . max_nb_connection : number of neighbours stored, by layer, in tables. Must be less than 256.
-    /// . ef_construction : controls numbers of neighbours explored during construction. See README or paper.  
-    /// . max_elements : hint to speed up allocation tables. number of elements expected.  
+    /// . ef_construction : controls numbers of neighbours explored during construction. See README or paper.
+    /// . max_elements : hint to speed up allocation tables. number of elements expected.
     /// . f : the distance function
     pub fn new(
         max_nb_connection: usize,
@@ -822,9 +822,9 @@ impl<'b, T: Clone + Send + Sync, D: Distance<T> + Send + Sync> Hnsw<'b, T, D> {
     pub fn get_nb_point(&self) -> usize {
         self.layer_indexed_points.get_nb_point()
     }
-    /// set searching mode.  
+    /// set searching mode.
     /// It is not possible to do parallel insertion and parallel searching simultaneously in different threads
-    /// so to enable searching after parallel insertion the flag must be set to true.  
+    /// so to enable searching after parallel insertion the flag must be set to true.
     /// To resume parallel insertion reset the flag to false and so on.
     pub fn set_searching_mode(&mut self, flag: bool) {
         // must use an atomic!
@@ -846,7 +846,7 @@ impl<'b, T: Clone + Send + Sync, D: Distance<T> + Send + Sync> Hnsw<'b, T, D> {
         &self.dist_f
     }
 
-    /// set extend_candidates to given flag. By default it is false.  
+    /// set extend_candidates to given flag. By default it is false.
     /// Only used in the level 0 layer during insertion (see the paper)
     /// flag to enforce that we have ef candidates neighbours examined as pruning strategy
     /// can discard some points
@@ -860,9 +860,9 @@ impl<'b, T: Clone + Send + Sync, D: Distance<T> + Send + Sync> Hnsw<'b, T, D> {
     }
 
     /// By default the levels are sampled using an exponential law of parameter **ln(max_nb_conn)**
-    /// so the probability of having more than l levels decrease as **exp(-l * ln(max_nb_conn))**.  
+    /// so the probability of having more than l levels decrease as **exp(-l * ln(max_nb_conn))**.
     /// Reducing the scale change the parameter of the exponential to **ln(max_nb_conn)/scale**.
-    /// This reduce the number of levels generated and can provide better precision, reduce memory with marginally more cpu used.  
+    /// This reduce the number of levels generated and can provide better precision, reduce memory with marginally more cpu used.
     /// The factor must between 0.2 and 1.
     pub fn modify_level_scale(&mut self, scale_modification: f64) {
         //
@@ -1062,8 +1062,8 @@ impl<'b, T: Clone + Send + Sync, D: Distance<T> + Send + Sync> Hnsw<'b, T, D> {
     }
 
     // Hnsw insert.
-    ///  Insert a data slice with its external id as given by the client.   
-    ///  The insertion method gives the point an internal id.  
+    ///  Insert a data slice with its external id as given by the client.
+    ///  The insertion method gives the point an internal id.
     ///  The slice insertion makes integration with ndarray crate easier than the vector insertion
     pub fn insert_slice(&self, data_with_id: (&[T], usize)) {
         //
@@ -1205,9 +1205,9 @@ impl<'b, T: Clone + Send + Sync, D: Distance<T> + Send + Sync> Hnsw<'b, T, D> {
         trace!("Hnsw exiting insert new point {:?} ", new_point.p_id);
     } // end of insert
 
-    /// Insert in parallel a slice of Vec\<T\> each associated to its id.    
-    /// It uses Rayon for threading so the number of insertions asked for must be large enough to be efficient.  
-    /// Typically 1000 * the number of threads.  
+    /// Insert in parallel a slice of Vec\<T\> each associated to its id.
+    /// It uses Rayon for threading so the number of insertions asked for must be large enough to be efficient.
+    /// Typically 1000 * the number of threads.
     /// Many consecutive parallel_insert can be done, so the size of vector inserted in one insertion can be optimized.
     pub fn parallel_insert(&self, datas: &[(&Vec<T>, usize)]) {
         debug!("entering parallel_insert");
@@ -1217,9 +1217,9 @@ impl<'b, T: Clone + Send + Sync, D: Distance<T> + Send + Sync> Hnsw<'b, T, D> {
         debug!("exiting parallel_insert");
     } // end of parallel_insert
 
-    /// Insert in parallel slices of \[T\] each associated to its id.    
-    /// It uses Rayon for threading so the number of insertions asked for must be large enough to be efficient.  
-    /// Typically 1000 * the number of threads.  
+    /// Insert in parallel slices of \[T\] each associated to its id.
+    /// It uses Rayon for threading so the number of insertions asked for must be large enough to be efficient.
+    /// Typically 1000 * the number of threads.
     /// Facilitates the use with the ndarray crate as we can extract slices (for data in contiguous order) from Array.
     pub fn parallel_insert_slice(&self, datas: &Vec<(&[T], usize)>) {
         datas.par_iter().for_each(|&item| self.insert_slice(item));
@@ -1469,8 +1469,8 @@ impl<'b, T: Clone + Send + Sync, D: Distance<T> + Send + Sync> Hnsw<'b, T, D> {
         knn_neighbours
     } // end of knn_search
 
-    /// a filtered version of [`Self::search`].  
-    /// A filter can be added to the search to get nodes with a particular property or id constraint.  
+    /// a filtered version of [`Self::search`].
+    /// A filter can be added to the search to get nodes with a particular property or id constraint.
     /// See examples in tests/filtertest.rs
     pub fn search_filter(
         &self,
@@ -1580,9 +1580,9 @@ impl<'b, T: Clone + Send + Sync, D: Distance<T> + Send + Sync> Hnsw<'b, T, D> {
         self.search_filter(data, knbn, ef_arg, filter)
     }
 
-    /// search the first knbn nearest neigbours of a data and returns a Vector of Neighbour.   
+    /// search the first knbn nearest neigbours of a data and returns a Vector of Neighbour.
     /// The parameter ef controls the width of the search in the lowest level, it must be greater
-    /// than number of neighbours asked.  
+    /// than number of neighbours asked.
     /// A rule of thumb could be between knbn and max_nb_connection.
     pub fn search(&self, data: &[T], knbn: usize, ef_arg: usize) -> Vec<Neighbour> {
         self.search_possible_filter(data, knbn, ef_arg, None)
